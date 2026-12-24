@@ -2,7 +2,7 @@
 
 A Chrome extension (Manifest V3) that limits how many episodes a child can watch. Video playback
 on supported sites is blocked until a parent unlocks a set number of episodes with a password.
-Each video page that is opened uses up one episode.
+Each video page that is viewed uses up one episode.
 
 The user interface is available in two languages. Chrome picks the language from its own UI
 language; anything other than the one non-English translation falls back to English.
@@ -44,12 +44,12 @@ The large text at the top shows the current state: episodes left, "🔒 No episo
   available until the popup is closed.
 - **Add episodes** with **+1**, **+2** or **+3**, or set the exact number with **−**, **+** and
   **Set**. The number field starts at the current count. The maximum is 50.
-- **🔒 Lock now** sets the count to 0 and locks every video at once, including videos that are
-  already playing. It also ends a pause.
+- **🔒 Lock now** sets the count to 0 and locks the video being viewed, even if it is already
+  playing. Videos in other tabs are locked when you switch to them. It also ends a pause.
 - **No limit until 3:00** lets videos play without using episodes until the next 3:00 at night.
   While the pause is on, the button changes to **Turn the limit back on now**, which also makes
-  every open video pay again. When the pause ends by itself at 3:00, videos that are already
-  playing continue; the next video opened uses an episode.
+  every open video pay again once it is viewed. When the pause ends by itself at 3:00, the video
+  being watched continues; the next video opened or switched to uses an episode.
 
 ### Lock page
 
@@ -66,9 +66,13 @@ resets the counter. The counter is kept when the popup or the lock page is close
 
 ### How episodes are counted
 
-- Each video page that is opened uses one episode.
+- Each video page uses one episode when it is first viewed. A video opened in a background tab is
+  counted, or locked if no episodes are left, only when you switch to that tab.
+- Switching back to a tab whose video is already counted is free.
+- A video playing in a picture-in-picture window counts as being viewed.
 - Reloading the same video in the same tab is free.
-- "Lock now" and "Turn the limit back on now" make every open video pay again.
+- "Lock now" and "Turn the limit back on now" make every open video pay again when it is next
+  viewed.
 - If something cannot be checked, the extension locks the video.
 
 ### Updating from versions before 2.4

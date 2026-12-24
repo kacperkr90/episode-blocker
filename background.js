@@ -54,14 +54,34 @@ async function migrate() {
 }
 
 // Chrome doesn't add content scripts to tabs that are already open when the extension is
-// installed, updated or reloaded, so those tabs would play freely. Reload them.
+// installed, updated or turned back on, so those tabs would play freely. Add them without
+// reloading the page; the script itself only counts or locks the tab once it is being viewed.
+async function ensureScript(tabId) {
+  try {
+    const target = { tabId };
+    const [r] = await chrome.scripting.executeScript({ target, func: () => !!globalThis.episodeLimiterRunning });
+    if (r && !r.result) {
+      await chrome.scripting.executeScript({ target, files: chrome.runtime.getManifest().content_scripts[0].js });
+    }
+  } catch (e) { /* not a supported site, or the tab is gone */ }
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   await serialize(migrate);
   const patterns = chrome.runtime.getManifest().content_scripts[0].matches;
   const tabs = await chrome.tabs.query({ url: patterns });
   for (const t of tabs) {
-    if (!t.discarded) chrome.tabs.reload(t.id).catch(() => {});   // discarded tabs reload by themselves
+    if (!t.discarded) ensureScript(t.id);   // discarded tabs load the script by themselves
   }
+});
+
+// onInstalled doesn't fire when the extension is turned off and on again: catch those tabs
+// when they are switched to.
+chrome.tabs.onActivated.addListener(({ tabId }) => ensureScript(tabId));
+chrome.windows.onFocusChanged.addListener(async (windowId) => {
+  if (windowId === chrome.windows.WINDOW_ID_NONE) return;
+  const [t] = await chrome.tabs.query({ active: true, windowId });
+  if (t) ensureScript(t.id);
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {

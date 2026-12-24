@@ -19,7 +19,9 @@ function goBackToVideo() {
 }
 
 // Leave automatically when the parent unlocks from the toolbar popup or switches blocking off.
+// Only the tab being viewed goes back; other locked tabs wait until they are switched to.
 async function maybeReturn() {
+  if (document.visibilityState !== 'visible') return;
   const s = await getState();
   if (isPaused(s) || (s.hash && (s.remaining || 0) > 0)) goBackToVideo();
 }
@@ -59,5 +61,6 @@ $('back').addEventListener('click', () => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes[STATE_KEY]) maybeReturn();
 });
+document.addEventListener('visibilitychange', maybeReturn);
 
 init();
