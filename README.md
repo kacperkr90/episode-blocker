@@ -155,8 +155,3 @@ button on the extension's card in `chrome://extensions`; the password and episod
 The password protects only the extension's own popup and lock page. It does not stop someone who
 can turn off or remove the extension in `chrome://extensions`, or who edits the extension's
 storage through DevTools. To prevent that, use Chrome's managed or supervised profile settings.
-
-## Documentation
-
-More detailed developer documentation is in [openwiki/](openwiki/). Start with
-[openwiki/quickstart.md](openwiki/quickstart.md).

@@ -46,7 +46,7 @@ jobs:
 
       - name: Package extension
         id: zip
-        # Only the files Chrome loads; docs, tools, tests and the wiki stay out of the package.
+        # Only the files Chrome loads; docs, tools and tests stay out of the package.
         run: |
           version=$(jq -r .version manifest.json)
           mkdir dist
